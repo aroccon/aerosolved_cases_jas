@@ -73,22 +73,22 @@ This case considers aerosol transport in a homogeneous isotropic turbulence box 
 | $\Delta x/\eta$ ($150^3$) | 1.29 |
 
 **Particle parameters:**
-- Number of particles: 50,000, diameters uniformly distributed in 1–10 µm (one `manualInjection` injector, positions in `constant/kinematicCloudPosition`)
-- Polydisperse distribution represented by 9 discrete size sections (EE)
-- Stokes number based on the section diameters (1.5–9.5 µm): $St_\eta = 0.047$–$1.88$
-- Particles initially at rest in both frameworks (EL: `U0 (0 0 0)`; EE: `0/V` $= -$`0/U`)
+- 9 sizes at the EE section diameters, $d_p = 1.5$, 5.5 and 9.5 µm, 111,111 particles each (1M in total)
+- EE: 9 sections (`0/M.1`–`0/M.9`) with the same representative diameters, so that each EL size corresponds exactly to one EE section
+- Stokes number: from 0.05 to 1.9.
+- Particles initially at rest in both frameworks.
 
 **Carrier velocity field.** The initial (frozen) field is a snapshot of a forced HIT simulation performed with MHIT36 ($256^3$, $\nu = 0.015$, ABC forcing at $k = 2$; see `input_mhit36.inp`), rescaled to the physical box and viscosity (all Reynolds numbers preserved). `0/U` and `0/V` are not stored here because of their size (about 160 MB each); they are generated with the scripts in `hit_frozen/scripts`:
 
 1. `hit_stats.m` — statistics of the MHIT36 field ($\varepsilon$, $\eta$, $\lambda$, $Re_\lambda$, spectrum) and of the rescaled field.
 2. `hit_to_openfoam3d.m` — maps the staggered MHIT36 field onto the OpenFOAM cell centres (Fourier interpolation, exact phase shift of the staggered components, projection with OpenFOAM's discrete divergence so that `div(phi)` is zero to round-off) and writes `0/U`. Set `no` (cells per direction) and `L`.
 3. `make_particles.py` — writes `constant/kinematicCloudPosition` and `0/V = -U`:
-   `python3 make_particles.py hit_frozen --N 50000 --L 0.01`
+   `python3 make_particles.py hit_frozen --N 111111 --L 0.01`
 
 **Case-specific settings:**
 - `system/fvOptions`: the temperature is held at 293.15 K. With a frozen flow the energy equation is still solved and, without this constraint, the pressure-work term makes $T$ (and therefore $\rho$) drift unphysically.
-- `0/M.1` … `0/M.9`: the section fields are provided explicitly. Otherwise each section is initialised from the patch `upperBoundary` (`initFromPatch`), which fails in parallel when the cyclic patches have no faces on any processor.
-- `system/controlDict`: `maxCo 0.25` (`maxCo 0.5` from the start makes the $M_i$ equations diverge during the initial slip transient), output every 1 ms, binary format, `endTime 0.02` (about 75 $\tau_\eta$).
+- `0/M.1` … `0/M.9`: the section fields are provided explicitly. 
+- `system/controlDict`: `maxCo 0.25` (`maxCo 0.5` from the start makes the $M_i$ equations diverge during the initial slip transient), output every 2 ms, binary format, `endTime 0.02` (about 75 $\tau_\eta$).
 - `constant/kinematicCloudProperties`: one-way coupling, drag only, `maxCo 0.1`.
 
 **Solver.** AeroSolved, branch `feature-electrostatic` (commit `7b4c48d70ee`), OpenFOAM v2312, with the patch in `aerosolved_patch/frozenFlow_correctDriftFlux.patch`. In the original code the frozen-flow branch of `aerosolEulerFoam` does not call `aerosol->correctDriftFlux()`, so the drift velocities are not updated and the convection schemes used in `YEqn.H` are not created.
