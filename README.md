@@ -24,10 +24,10 @@ The repository includes the following configurations:
 | `cavity_1000` | Lid-driven cavity | 1,000 | 10,000 particles, 10 µm diameter | Available |
 | `cavity_3200` | Lid-driven cavity | 3,200 | 10,000 particles, 10 µm diameter | Available |
 | `taylor_green` | Periodic Taylor–Green vortex | 1,600 | 9,000 particles, 1–10 µm diameter (9 sections) | Available |
-| `hit_frozen` | Frozen homogeneous isotropic turbulence | 57 (Taylor) | 50,000 particles, 1–10 µm diameter (9 sections) | Available |
-| `hit_forced` | Forced homogeneous isotropic turbulence | 57–63 (Taylor) | 333,333 particles, 1.5, 5.5, 9.5 µm diameter (3 sections) | Available |
+| `hit_frozen` | Frozen homogeneous isotropic turbulence | 57 (Taylor) | 999,999 particles, 1.5:1.0:9.5 µm diameter (9 sections) | Available |
+| `hit_forced` | Forced homogeneous isotropic turbulence | 57–63 (Taylor) | 999,999 particles, 1.5:1.0:9.5 µm diameter (9 sections) | Available |
 
-### 1. Lid-Driven Cavity (`cavity_1000`, `cavity_3200`)
+### 1. and 2. Lid-Driven Cavity (`cavity_1000`, `cavity_3200`)
 
 These cases consider particle transport in a lid-driven cavity flow.
 
@@ -41,7 +41,9 @@ These cases consider particle transport in a lid-driven cavity flow.
 - Particle diameter: $d_p = 10$ µm
 - Monodisperse particle distribution.
 
-### 2. Taylor–Green Vortex (`taylor_green`)
+
+
+### 3. Taylor–Green Vortex (`taylor_green`)
 
 This case considers aerosol transport in a periodic Taylor–Green (TG) vortex.
 
@@ -54,12 +56,14 @@ This case considers aerosol transport in a periodic Taylor–Green (TG) vortex.
 - Particle diameter range: 1–10 µm
 - Polydisperse distribution represented by 9 discrete size sections.
 
-### 3. Frozen Homogeneous Isotropic Turbulence (`hit_frozen`)
+
+
+### 4. Frozen Homogeneous Isotropic Turbulence (`hit_frozen`)
 
 This case considers aerosol transport in a homogeneous isotropic turbulence box (frozen).
 
 **Flow parameters:**
-- 3D periodic box of side $L = 0.01$ m, $150^3$ cells (grid study: other resolutions with the same field)
+- 3D periodic box of side $L = 0.01$ m; three grid resolutions ($150^3$, $250^3$ and $350^3$)
 - Taylor Reynolds number: $Re_\lambda = 57$
 - Frozen flow (`frozenFlow true`): momentum and pressure are not solved, the velocity field stays as in `0/U`
 
@@ -100,14 +104,12 @@ This case considers aerosol transport in a homogeneous isotropic turbulence box 
 
 
 
-
-
-### 4. Forced Homogeneous Isotropic Turbulence (`hit_forced`)
+### 5. Forced Homogeneous Isotropic Turbulence (`hit_forced`)
 
 This case considers aerosol transport in a statistically stationary homogeneous isotropic turbulence, sustained by an ABC forcing.
 
 **Flow parameters:**
-- 3D periodic box of side $L = 0.01$ m, $250^3$ cells
+- 3D periodic box of side $L = 0.01$ m, three grid resolutions ($150^3$, $250^3$ and $350^3$)
 - Momentum and pressure are solved (`frozenFlow false`); the flow is kept stationary by the ABC forcing in `system/fvOptions` (`abcForcing`, a `vectorCodedSource` compiled at run time): $\mathbf{f} = F\,(\sin kz + \cos ky,\ \sin kx + \cos kz,\ \sin ky + \cos kx)$ with $k = 2 \cdot 2\pi/L$ and $F = 110.24$ m/s², i.e. MHIT36 with $f_1 = f_2 = f_3 = 1$, $k_0 = 2$, rescaled to the physical box
 - Statistics fluctuate around the frozen-field values (range over the production run, $t = 0$–40 ms):
 
@@ -115,14 +117,14 @@ This case considers aerosol transport in a statistically stationary homogeneous 
 |---|---|
 | $u'_{rms}$ | 0.71–0.80 m/s |
 | Dissipation $\varepsilon$ | 118–151 m²/s³ |
-| Taylor Reynolds number $Re_\lambda$ | 57–63 |
+| Taylor Reynolds number $Re_\lambda$ | 57 |
 | Kolmogorov length $\eta$ | 51–54 µm |
 | Kolmogorov time $\tau_\eta$ | $(2.6$–$2.9) \times 10^{-4}$ s |
 | Large-eddy time $k/\varepsilon$ | 6.3–6.4 ms |
 | $\Delta x/\eta$ ($250^3$) | 0.74–0.79 |
 
 **Particle parameters:**
-- 9 sizes at the EE section diameters, $d_p = 1.5$, 5.5 and 9.5 µm, 111,111 particles each (1M in total)
+- 9 sizes at the EE section diameters, $d_p = 1.5$, 5.5 and 9.5 µm, 111,111 particles each (~1M in total)
 - EE: 9 sections (`0/M.1`–`0/M.9`) with the same representative diameters, so that each EL size corresponds exactly to one EE section
 - Stokes number: from 0.05 to 1.9.
 - Particles initially at rest in both frameworks (EL: `U0 (0 0 0)`; EE: `0/V` $= -$`0/U`)
